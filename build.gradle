@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.orbita.agenda'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.orbita.agenda'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0-test'
+    }
+    dependencies {
+        implementation 'androidx.webkit:webkit:1.12.1'
+    }
+}
