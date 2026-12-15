@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'orbita-android-project.zip'
-      - 'build-apk.yml'
+      - '.github/workflows/build-apk-root.yml'
 permissions:
   contents: read
   actions: write
@@ -19,11 +19,12 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          accept-android-sdk-licenses: true
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Install SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Extract Android project
         run: mkdir appsrc && unzip -q orbita-android-project.zip -d appsrc
       - name: Compile APK
