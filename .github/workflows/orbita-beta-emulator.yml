@@ -20,11 +20,11 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 emulator'
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
           accept-android-sdk-licenses: true
       - name: Enable and verify KVM acceleration
         run: |
-          set -euo pipefail
+          sudo mkdir -p /etc/udev/rules.d
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -55,7 +55,7 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            set -euo pipefail
+            set -eu
             APK=android-project/app/build/outputs/apk/debug/app-debug.apk
             adb install "$APK"
             adb shell pm path com.orbita.agenda.beta
@@ -66,7 +66,7 @@ jobs:
             adb pull /sdcard/orbita-ui.xml orbita-ui.xml
             grep -E 'Órbita|Orbita|Desbloquear' orbita-ui.xml
             adb logcat -d -t 2500 > emulator-logcat.txt
-            if grep -E 'FATAL EXCEPTION|Process: com\\.orbita\\.agenda\\.beta' emulator-logcat.txt; then
+            if grep -E 'FATAL EXCEPTION|Process: com\.orbita\.agenda\.beta' emulator-logcat.txt; then
               echo 'Fatal app crash found in emulator logcat' >&2
               exit 1
             fi
