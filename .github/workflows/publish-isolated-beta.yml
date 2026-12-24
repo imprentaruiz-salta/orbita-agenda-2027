@@ -1,0 +1,31 @@
+name: Publish isolated Orbita beta
+on:
+  push:
+    branches: [beta-mobile-safe-20261224]
+    paths: ['.github/workflows/publish-isolated-beta.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish-beta:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK from successful emulator run
+        uses: actions/download-artifact@v4
+        with:
+          name: Orbita-beta-emulator-evidence
+          path: evidence
+          github-token: ${{ github.token }}
+          run-id: 51683224198
+      - name: Check APK and publish separate prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(find evidence -name '*.apk' -type f | wc -l)" -eq 1
+          APK=$(find evidence -name '*.apk' -type f -print -quit)
+          test -s "$APK"
+          cp "$APK" Orbita-1.2.1-beta-android.apk
+          sha256sum Orbita-1.2.1-beta-android.apk
+          gh release create beta-1.2.1-20261224 Orbita-1.2.1-beta-android.apk --target e277bd7cfd1ddb1fa6686606193afb0bb4817155 --title 'Órbita 1.2.1 · Beta Android' --prerelease --latest=false --notes 'Versión experimental para pruebas, no es una versión final. Se instaló y abrió en un emulador Android. Aún no se verificaron todas las funciones ni el uso en teléfonos reales. Usar solo datos ficticios: no cargar datos personales ni de clientes. Recordatorios, respaldos, restauración, audios, permisos y funcionamiento sin conexión siguen pendientes de prueba. No se garantiza que los datos de la beta puedan conservarse en futuras versiones. La beta se instala separada de la aplicación pública.'
