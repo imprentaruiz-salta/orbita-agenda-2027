@@ -12,6 +12,8 @@ jobs:
   emulator-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      ANDROID_I_WANT_MY_TCG: 'yes'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
